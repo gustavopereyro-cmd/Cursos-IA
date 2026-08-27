@@ -5,94 +5,147 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Academia Virtual</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#F1EFE8; --ink:#1C2521; --ink-soft:#5A6660;
-    --line:#D8D3C6; --accent:#3B6E5D; --gold:#D9A441; --white:#FFFFFF;
+    --crema:#FBF2E9;
+    --crema-suave:#F6E4D4;
+    --tinta:#4A2E22;
+    --tinta-suave:#8C6E5C;
+    --terracota:#D96B49;
+    --terracota-oscuro:#B84F32;
+    --dorado:#E0A339;
+    --durazno:#F3D2B8;
+    --linea:#EBD9C6;
+    --blanco:#FFFFFF;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  body{background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',sans-serif;}
-  .mono{font-family:'IBM Plex Mono',monospace;}
+  body{background:var(--crema); color:var(--tinta); font-family:'Nunito Sans',sans-serif;}
   h1,h2,h3{font-family:'Fraunces',serif;}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 24px;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px;}
 
-  header{padding:56px 0 36px; border-bottom:1px solid var(--line);}
-  header h1{font-size:clamp(28px,4vw,40px);}
-  header p{color:var(--ink-soft); margin-top:10px; max-width:56ch;}
+  /* HERO */
+  header.hero{
+    background:linear-gradient(135deg, var(--terracota) 0%, var(--terracota-oscuro) 100%);
+    padding:64px 0 88px;
+    text-align:center;
+    position:relative;
+  }
+  header.hero h1{color:var(--blanco); font-size:clamp(32px,5vw,50px); font-weight:700;}
+  header.hero p{color:#FBE3D6; margin-top:14px; font-size:16.5px; max-width:52ch; margin-left:auto; margin-right:auto;}
 
-  main{padding:40px 0 80px;}
+  main{padding:0 0 90px;}
 
-  #estado{color:var(--ink-soft); font-size:14px; margin-bottom:20px;}
+  /* Buscador flotante sobre el hero */
+  .barra-busqueda{
+    max-width:520px; margin:-28px auto 44px; padding:0 24px;
+  }
+  #buscador{
+    width:100%; font-family:'Nunito Sans',sans-serif; font-size:15px;
+    padding:14px 20px; border:none; border-radius:999px; background:var(--blanco); color:var(--tinta);
+    box-shadow:0 10px 30px -10px rgba(74,46,34,0.35);
+    display:none;
+  }
+  #buscador:focus{outline:none; box-shadow:0 0 0 3px var(--dorado), 0 10px 30px -10px rgba(74,46,34,0.35);}
 
-  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:22px;}
+  #estado{color:var(--tinta-suave); text-align:center; padding:50px 0; font-size:15px;}
+  #vacio{text-align:center; padding:60px 20px; color:var(--tinta-suave); font-size:15px;}
+  #sin-resultados{display:none; text-align:center; color:var(--tinta-suave); padding:30px 0;}
+  #error{display:none; color:#B23A2E; text-align:center; padding:20px 0;}
 
-  .curso{background:var(--white); border:1px solid var(--line); border-radius:6px; overflow:hidden; display:flex; flex-direction:column;}
-  .curso img{width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--paper);}
-  .curso-body{padding:18px; display:flex; flex-direction:column; gap:8px; flex:1;}
-  .curso-body h3{font-size:19px; line-height:1.2;}
-  .curso-body p.desc{font-size:14px; color:var(--ink-soft); flex:1;}
-  .meta{display:flex; flex-wrap:wrap; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft);}
-  .meta span{border:1px solid var(--line); border-radius:2px; padding:3px 8px;}
-  .precio{font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--accent); font-weight:500;}
+  /* GRID DE CURSOS */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:28px;}
+
+  .curso{
+    background:var(--blanco); border-radius:18px; overflow:hidden;
+    box-shadow:0 6px 20px -10px rgba(74,46,34,0.18);
+    display:flex; flex-direction:column;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .curso:hover{transform:translateY(-4px); box-shadow:0 14px 30px -12px rgba(74,46,34,0.28);}
+
+  .curso .imagen{
+    width:100%; aspect-ratio:16/10; object-fit:cover; background:var(--durazno);
+  }
+  .imagen-vacia{
+    width:100%; aspect-ratio:16/10; background:linear-gradient(135deg, var(--durazno), var(--crema-suave));
+    display:flex; align-items:center; justify-content:center; color:var(--terracota); font-size:34px;
+  }
+
+  .curso-body{padding:22px 22px 24px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .curso-body h3{font-size:21px; line-height:1.25; color:var(--tinta);}
+  .curso-body p.desc{font-size:14.5px; color:var(--tinta-suave); line-height:1.5; flex:1;}
+
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:2px;}
+  .pill{
+    display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:600;
+    color:var(--terracota-oscuro); background:var(--crema-suave); border-radius:999px; padding:5px 12px;
+  }
+
+  hr.sep{border:none; border-top:1px solid var(--linea); margin:6px 0 2px;}
+
+  .precio-fila{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;}
+  .precio{font-size:24px; font-weight:800; color:var(--tinta); font-family:'Fraunces',serif;}
+  .precio-usd{font-size:13.5px; color:var(--tinta-suave); font-weight:600;}
 
   .btn-ver{
-    margin-top:6px; align-self:flex-start; font-family:'IBM Plex Mono',monospace; font-size:12.5px;
-    text-transform:uppercase; letter-spacing:.04em; background:var(--ink); color:var(--white);
-    border:none; padding:10px 16px; border-radius:3px; cursor:pointer;
+    margin-top:8px; width:100%; font-family:'Nunito Sans',sans-serif; font-size:15px; font-weight:700;
+    background:var(--terracota); color:var(--blanco);
+    border:none; padding:13px 16px; border-radius:12px; cursor:pointer;
+    transition:background .15s ease;
   }
-  .btn-ver:hover{background:var(--accent);}
+  .btn-ver:hover{background:var(--terracota-oscuro);}
 
-  /* detalle expandido */
-  .detalle{display:none; border-top:1px solid var(--line); padding:18px; background:var(--paper);}
+  /* Detalle expandido */
+  .detalle{display:none; border-top:1px solid var(--linea); padding:20px 22px; background:var(--crema-suave);}
   .detalle.abierto{display:block;}
-  .detalle p.larga{font-size:14px; color:var(--ink-soft); margin-bottom:16px; white-space:pre-line;}
+  .detalle p.larga{font-size:14.5px; color:var(--tinta-suave); margin-bottom:16px; white-space:pre-line; line-height:1.55;}
 
-  .bloque-materiales h4{font-family:'IBM Plex Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin:14px 0 8px;}
+  .bloque-materiales h4{
+    font-family:'Nunito Sans',sans-serif; font-size:12px; font-weight:800; text-transform:uppercase;
+    letter-spacing:.05em; color:var(--terracota-oscuro); margin:14px 0 8px;
+  }
   .bloque-materiales h4:first-child{margin-top:0;}
 
   .lista-pdf a, .lista-links a{
-    display:block; font-size:14px; color:var(--ink); text-decoration:none;
-    padding:8px 10px; border:1px solid var(--line); border-radius:3px; background:var(--white); margin-bottom:6px;
+    display:flex; align-items:center; gap:8px; font-size:14px; color:var(--tinta); text-decoration:none;
+    padding:10px 12px; border-radius:10px; background:var(--blanco); margin-bottom:7px;
+    border:1px solid var(--linea); transition:border-color .15s ease;
   }
-  .lista-pdf a:hover, .lista-links a:hover{border-color:var(--accent);}
+  .lista-pdf a:hover, .lista-links a:hover{border-color:var(--terracota);}
 
-  .videos iframe{width:100%; aspect-ratio:16/9; border:none; border-radius:4px; margin-bottom:10px; display:block;}
+  .videos iframe{width:100%; aspect-ratio:16/9; border:none; border-radius:12px; margin-bottom:12px; display:block;}
 
-  #vacio{text-align:center; padding:60px 20px; color:var(--ink-soft);}
-  #error{color:#B23A2E; padding:20px 0;}
-
-  #buscador{
-    width:100%; max-width:360px; font-family:'IBM Plex Sans',sans-serif; font-size:14px;
-    padding:10px 14px; border:1px solid var(--line); border-radius:4px; background:var(--white);
-    margin-bottom:22px; color:var(--ink);
-  }
-  #buscador:focus{outline:none; border-color:var(--accent);}
-  #sin-resultados{display:none; color:var(--ink-soft); padding:30px 0;}
+  footer{padding:36px 0; text-align:center; color:var(--tinta-suave); font-size:13px;}
 </style>
 </head>
 <body>
 
-<header>
+<header class="hero">
   <div class="wrap">
     <h1>Academia Virtual</h1>
-    <p>Cursos disponibles. Esta página se actualiza sola: los cursos aparecen cuando se habilitan en la planilla de administración.</p>
+    <p>Cursos 100% online, a tu ritmo. Elegí el que te interesa y empezá cuando quieras.</p>
   </div>
 </header>
 
 <main>
+  <div class="barra-busqueda">
+    <input id="buscador" type="text" placeholder="Buscar curso por nombre o tema…">
+  </div>
+
   <div class="wrap">
-    <div id="estado" class="mono">Cargando cursos…</div>
-    <input id="buscador" type="text" placeholder="Buscar curso por nombre o tema…" style="display:none;">
+    <div id="estado">Cargando cursos…</div>
     <div id="grid" class="grid"></div>
-    <div id="vacio" style="display:none;">Por el momento no hay cursos publicados.</div>
-    <div id="sin-resultados" class="mono">No hay cursos que coincidan con la búsqueda.</div>
-    <div id="error" style="display:none;"></div>
+    <div id="vacio">Por el momento no hay cursos publicados.</div>
+    <div id="sin-resultados">No hay cursos que coincidan con la búsqueda.</div>
+    <div id="error"></div>
   </div>
 </main>
 
+<footer>Academia Virtual</footer>
+
 <script>
-  // Pegá acá la URL que te da Apps Script al implementar como "Aplicación web" (termina en /exec)
+  // URL del Apps Script (Academia Virtual)
   const API_URL = "https://script.google.com/macros/s/AKfycbxnV3upUFpGktp5LXe7m6GmsTcYjt3sGrRWxj34sdQI8QfFsKKAenfTCEel6V4ZqS-JLg/exec";
 
   const gridEl = document.getElementById('grid');
@@ -114,57 +167,65 @@
   });
 
   fetch(API_URL)
-    .then(function(res){ return res.json(); })
-    .then(function(data){ render(data); })
-    .catch(function(err){
+    .then(function (res) { return res.json(); })
+    .then(function (data) { render(data); })
+    .catch(function (err) {
       estadoEl.style.display = 'none';
       errorEl.style.display = 'block';
       errorEl.textContent = 'No se pudo cargar la lista de cursos. Revisá que API_URL esté bien configurada.';
       console.error(err);
     });
 
-  function render(data){
+  function render(data) {
     estadoEl.style.display = 'none';
     const cursos = data.cursos || [];
     const materiales = data.materiales || [];
 
-    if (cursos.length === 0){
+    if (cursos.length === 0) {
       vacioEl.style.display = 'block';
       return;
     }
 
     buscadorEl.style.display = 'block';
 
-    cursos.forEach(function(curso){
+    cursos.forEach(function (curso) {
       gridEl.appendChild(crearTarjeta(curso, materiales));
     });
   }
 
-  function crearTarjeta(curso, materiales){
+  function crearTarjeta(curso, materiales) {
     const idCurso = String(curso.ID_Curso);
-    const propios = materiales.filter(function(m){ return String(m.ID_Curso) === idCurso; });
+    const propios = materiales.filter(function (m) { return String(m.ID_Curso) === idCurso; });
 
-    const pdfs = propios.filter(function(m){ return (m.Tipo || '').toLowerCase() === 'pdf'; });
-    const videos = propios.filter(function(m){ return (m.Tipo || '').toLowerCase() === 'youtube'; });
-    const links = propios.filter(function(m){ return (m.Tipo || '').toLowerCase() === 'link'; });
+    const pdfs = propios.filter(function (m) { return (m.Tipo || '').toLowerCase() === 'pdf'; });
+    const videos = propios.filter(function (m) { return (m.Tipo || '').toLowerCase() === 'youtube'; });
+    const links = propios.filter(function (m) { return (m.Tipo || '').toLowerCase() === 'link'; });
 
     const card = document.createElement('div');
     card.className = 'curso';
     card.dataset.search = `${curso.Nombre || ''} ${curso.Descripcion_Programa || ''}`.toLowerCase();
 
     const precio = formatearPrecio(curso.Precio_ARS, curso.Precio_USD);
+    const imagenHtml = curso.Imagen_URL
+      ? `<img class="imagen" src="${curso.Imagen_URL}" alt="${curso.Nombre || ''}">`
+      : `<div class="imagen-vacia">🎓</div>`;
 
     card.innerHTML = `
-      ${curso.Imagen_URL ? `<img src="${curso.Imagen_URL}" alt="${curso.Nombre || ''}">` : ''}
+      ${imagenHtml}
       <div class="curso-body">
         <h3>${curso.Nombre || 'Curso sin nombre'}</h3>
         <p class="desc">${curso.Descripcion_Programa || ''}</p>
         <div class="meta">
-          ${curso.Duracion ? `<span>${curso.Duracion}</span>` : ''}
-          ${curso.Puntaje_Minimo_Aprobacion ? `<span>Aprobación: ${curso.Puntaje_Minimo_Aprobacion}</span>` : ''}
+          ${curso.Duracion ? `<span class="pill">⏱ ${curso.Duracion}</span>` : ''}
+          ${curso.Puntaje_Minimo_Aprobacion ? `<span class="pill">✓ Aprobación: ${curso.Puntaje_Minimo_Aprobacion}</span>` : ''}
         </div>
-        ${precio ? `<div class="precio">${precio}</div>` : ''}
-        <button class="btn-ver">Ver contenido</button>
+        ${precio.ars || precio.usd ? `<hr class="sep">` : ''}
+        ${precio.ars || precio.usd ? `
+        <div class="precio-fila">
+          ${precio.ars ? `<span class="precio">${precio.ars}</span>` : ''}
+          ${precio.usd ? `<span class="precio-usd">(${precio.usd})</span>` : ''}
+        </div>` : ''}
+        <button class="btn-ver">Ver contenido del curso</button>
       </div>
       <div class="detalle">
         ${curso.Descripcion_Larga ? `<p class="larga">${curso.Descripcion_Larga}</p>` : ''}
@@ -179,30 +240,30 @@
 
     const boton = card.querySelector('.btn-ver');
     const detalle = card.querySelector('.detalle');
-    boton.addEventListener('click', function(){
+    boton.addEventListener('click', function () {
       const abierto = detalle.classList.toggle('abierto');
-      boton.textContent = abierto ? 'Ocultar contenido' : 'Ver contenido';
+      boton.textContent = abierto ? 'Ocultar contenido' : 'Ver contenido del curso';
     });
 
     return card;
   }
 
-  function embedYoutube(material){
+  function embedYoutube(material) {
     const id = extraerYoutubeId(material.URL || '');
     if (!id) return '';
     return `<iframe src="https://www.youtube.com/embed/${id}" title="${material.Nombre || 'Video'}" allowfullscreen></iframe>`;
   }
 
-  function extraerYoutubeId(url){
+  function extraerYoutubeId(url) {
     const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([A-Za-z0-9_-]{6,})/);
     return match ? match[1] : null;
   }
 
-  function formatearPrecio(ars, usd){
-    const partes = [];
-    if (ars) partes.push(`$${Number(ars).toLocaleString('es-AR')} ARS`);
-    if (usd) partes.push(`US$${Number(usd).toLocaleString('es-AR')}`);
-    return partes.join(' · ');
+  function formatearPrecio(ars, usd) {
+    return {
+      ars: ars ? `$${Number(ars).toLocaleString('es-AR')}` : '',
+      usd: usd ? `USD ${Number(usd).toLocaleString('es-AR')}` : ''
+    };
   }
 </script>
 
