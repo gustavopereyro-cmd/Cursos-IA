@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academia Virtual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1EFE8; --ink:#1C2521; --ink-soft:#5A6660;
+    --line:#D8D3C6; --accent:#3B6E5D; --gold:#D9A441; --white:#FFFFFF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans',sans-serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  h1,h2,h3{font-family:'Fraunces',serif;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px;}
+
+  header{padding:56px 0 36px; border-bottom:1px solid var(--line);}
+  header h1{font-size:clamp(28px,4vw,40px);}
+  header p{color:var(--ink-soft); margin-top:10px; max-width:56ch;}
+
+  main{padding:40px 0 80px;}
+
+  #estado{color:var(--ink-soft); font-size:14px; margin-bottom:20px;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:22px;}
+
+  .curso{background:var(--white); border:1px solid var(--line); border-radius:6px; overflow:hidden; display:flex; flex-direction:column;}
+  .curso img{width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--paper);}
+  .curso-body{padding:18px; display:flex; flex-direction:column; gap:8px; flex:1;}
+  .curso-body h3{font-size:19px; line-height:1.2;}
+  .curso-body p.desc{font-size:14px; color:var(--ink-soft); flex:1;}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft);}
+  .meta span{border:1px solid var(--line); border-radius:2px; padding:3px 8px;}
+  .precio{font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--accent); font-weight:500;}
+
+  .btn-ver{
+    margin-top:6px; align-self:flex-start; font-family:'IBM Plex Mono',monospace; font-size:12.5px;
+    text-transform:uppercase; letter-spacing:.04em; background:var(--ink); color:var(--white);
+    border:none; padding:10px 16px; border-radius:3px; cursor:pointer;
+  }
+  .btn-ver:hover{background:var(--accent);}
+
+  /* detalle expandido */
+  .detalle{display:none; border-top:1px solid var(--line); padding:18px; background:var(--paper);}
+  .detalle.abierto{display:block;}
+  .detalle p.larga{font-size:14px; color:var(--ink-soft); margin-bottom:16px; white-space:pre-line;}
+
+  .bloque-materiales h4{font-family:'IBM Plex Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--accent); margin:14px 0 8px;}
+  .bloque-materiales h4:first-child{margin-top:0;}
+
+  .lista-pdf a, .lista-links a{
+    display:block; font-size:14px; color:var(--ink); text-decoration:none;
+    padding:8px 10px; border:1px solid var(--line); border-radius:3px; background:var(--white); margin-bottom:6px;
+  }
+  .lista-pdf a:hover, .lista-links a:hover{border-color:var(--accent);}
+
+  .videos iframe{width:100%; aspect-ratio:16/9; border:none; border-radius:4px; margin-bottom:10px; display:block;}
+
+  #vacio{text-align:center; padding:60px 20px; color:var(--ink-soft);}
+  #error{color:#B23A2E; padding:20px 0;}
+
+  #buscador{
+    width:100%; max-width:360px; font-family:'IBM Plex Sans',sans-serif; font-size:14px;
+    padding:10px 14px; border:1px solid var(--line); border-radius:4px; background:var(--white);
+    margin-bottom:22px; color:var(--ink);
+  }
+  #buscador:focus{outline:none; border-color:var(--accent);}
+  #sin-resultados{display:none; color:var(--ink-soft); padding:30px 0;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Academia Virtual</h1>
+    <p>Cursos disponibles. Esta página se actualiza sola: los cursos aparecen cuando se habilitan en la planilla de administración.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="estado" class="mono">Cargando cursos…</div>
+    <input id="buscador" type="text" placeholder="Buscar curso por nombre o tema…" style="display:none;">
+    <div id="grid" class="grid"></div>
+    <div id="vacio" style="display:none;">Por el momento no hay cursos publicados.</div>
+    <div id="sin-resultados" class="mono">No hay cursos que coincidan con la búsqueda.</div>
+    <div id="error" style="display:none;"></div>
+  </div>
+</main>
+
+<script>
+  // Pegá acá la URL que te da Apps Script al implementar como "Aplicación web" (termina en /exec)
+  const API_URL = https://script.google.com/macros/s/AKfycbxnV3upUFpGktp5LXe7m6GmsTcYjt3sGrRWxj34sdQI8QfFsKKAenfTCEel6V4ZqS-JLg/exec;
+
+  const gridEl = document.getElementById('grid');
+  const estadoEl = document.getElementById('estado');
+  const vacioEl = document.getElementById('vacio');
+  const errorEl = document.getElementById('error');
+  const buscadorEl = document.getElementById('buscador');
+  const sinResultadosEl = document.getElementById('sin-resultados');
+
+  buscadorEl.addEventListener('input', function () {
+    const q = buscadorEl.value.trim().toLowerCase();
+    let visibles = 0;
+    document.querySelectorAll('.curso').forEach(function (card) {
+      const coincide = card.dataset.search.includes(q);
+      card.style.display = coincide ? '' : 'none';
+      if (coincide) visibles++;
+    });
+    sinResultadosEl.style.display = (q && visibles === 0) ? 'block' : 'none';
+  });
+
+  fetch(API_URL)
+    .then(function(res){ return res.json(); })
+    .then(function(data){ render(data); })
+    .catch(function(err){
+      estadoEl.style.display = 'none';
+      errorEl.style.display = 'block';
+      errorEl.textContent = 'No se pudo cargar la lista de cursos. Revisá que API_URL esté bien configurada.';
+      console.error(err);
+    });
+
+  function render(data){
+    estadoEl.style.display = 'none';
+    const cursos = data.cursos || [];
+    const materiales = data.materiales || [];
+
+    if (cursos.length === 0){
+      vacioEl.style.display = 'block';
+      return;
+    }
+
+    buscadorEl.style.display = 'block';
+
+    cursos.forEach(function(curso){
+      gridEl.appendChild(crearTarjeta(curso, materiales));
+    });
+  }
+
+  function crearTarjeta(curso, materiales){
+    const idCurso = String(curso.ID_Curso);
+    const propios = materiales.filter(function(m){ return String(m.ID_Curso) === idCurso; });
+
+    const pdfs = propios.filter(function(m){ return (m.Tipo || '').toLowerCase() === 'pdf'; });
+    const videos = propios.filter(function(m){ return (m.Tipo || '').toLowerCase() === 'youtube'; });
+    const links = propios.filter(function(m){ return (m.Tipo || '').toLowerCase() === 'link'; });
+
+    const card = document.createElement('div');
+    card.className = 'curso';
+    card.dataset.search = `${curso.Nombre || ''} ${curso.Descripcion_Programa || ''}`.toLowerCase();
+
+    const precio = formatearPrecio(curso.Precio_ARS, curso.Precio_USD);
+
+    card.innerHTML = `
+      ${curso.Imagen_URL ? `<img src="${curso.Imagen_URL}" alt="${curso.Nombre || ''}">` : ''}
+      <div class="curso-body">
+        <h3>${curso.Nombre || 'Curso sin nombre'}</h3>
+        <p class="desc">${curso.Descripcion_Programa || ''}</p>
+        <div class="meta">
+          ${curso.Duracion ? `<span>${curso.Duracion}</span>` : ''}
+          ${curso.Puntaje_Minimo_Aprobacion ? `<span>Aprobación: ${curso.Puntaje_Minimo_Aprobacion}</span>` : ''}
+        </div>
+        ${precio ? `<div class="precio">${precio}</div>` : ''}
+        <button class="btn-ver">Ver contenido</button>
+      </div>
+      <div class="detalle">
+        ${curso.Descripcion_Larga ? `<p class="larga">${curso.Descripcion_Larga}</p>` : ''}
+        <div class="bloque-materiales">
+          ${videos.length ? `<h4>Videos</h4><div class="videos">${videos.map(v => embedYoutube(v)).join('')}</div>` : ''}
+          ${pdfs.length ? `<h4>Material (PDF)</h4><div class="lista-pdf">${pdfs.map(p => `<a href="${p.URL}" target="_blank" rel="noopener">📄 ${p.Nombre || 'Descargar PDF'}</a>`).join('')}</div>` : ''}
+          ${links.length ? `<h4>Enlaces</h4><div class="lista-links">${links.map(l => `<a href="${l.URL}" target="_blank" rel="noopener">🔗 ${l.Nombre || l.URL}</a>`).join('')}</div>` : ''}
+          ${(!videos.length && !pdfs.length && !links.length) ? `<p class="larga">Todavía no hay material cargado para este curso.</p>` : ''}
+        </div>
+      </div>
+    `;
+
+    const boton = card.querySelector('.btn-ver');
+    const detalle = card.querySelector('.detalle');
+    boton.addEventListener('click', function(){
+      const abierto = detalle.classList.toggle('abierto');
+      boton.textContent = abierto ? 'Ocultar contenido' : 'Ver contenido';
+    });
+
+    return card;
+  }
+
+  function embedYoutube(material){
+    const id = extraerYoutubeId(material.URL || '');
+    if (!id) return '';
+    return `<iframe src="https://www.youtube.com/embed/${id}" title="${material.Nombre || 'Video'}" allowfullscreen></iframe>`;
+  }
+
+  function extraerYoutubeId(url){
+    const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([A-Za-z0-9_-]{6,})/);
+    return match ? match[1] : null;
+  }
+
+  function formatearPrecio(ars, usd){
+    const partes = [];
+    if (ars) partes.push(`$${Number(ars).toLocaleString('es-AR')} ARS`);
+    if (usd) partes.push(`US$${Number(usd).toLocaleString('es-AR')}`);
+    return partes.join(' · ');
+  }
+</script>
+
+</body>
+</html>
